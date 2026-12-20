@@ -1,0 +1,44 @@
+name: Reproduce synthetic pilot
+on:
+  push:
+    branches: [main]
+    paths: [experiment.py, requirements.txt, tests/**, scripts/**, .github/workflows/reproduce.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy==2.3.5 pandas==2.2.3 scipy==1.17.0 scikit-learn==1.8.0 matplotlib==3.10.8 pytest==9.0.2 reportlab
+      - name: Reproduce and test
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          set -o pipefail
+          mkdir -p results figures
+          python experiment.py 2>&1 | tee results/run.log
+          python -m pytest -q 2>&1 | tee results/test.log
+          python -VV > results/ci_environment.txt
+          pip freeze >> results/ci_environment.txt
+          if [ -f scripts/build_outputs.py ]; then python scripts/build_outputs.py; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-pilot
+          path: |
+            results/
+            figures/
+            docs/research_report.pdf
+      - name: Publish generated outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/ figures/
+          if [ -f docs/research_report.pdf ]; then git add docs/research_report.pdf; fi
+          git diff --cached --quiet || (git commit -m "Publish reproduced synthetic experiment outputs" && git push)
