@@ -1,0 +1,5 @@
+hypothesis,contrast,metric,n,mean_difference,ci_low,ci_high,paired_dz
+H1,IF/drift minus IF/stable,false_alarms_hour,20,112.0,94.625,127.50312499999998,2.850494999486045
+H2,IF_adapt/drift minus IF/drift,false_alarms_hour,20,-26.5,-48.375,-4.25,-0.5158455433749849
+H3,IF_adapt/drift_fault minus IF/drift_fault,recall,20,-0.6431666666666668,-0.69610625,-0.5899145833333334,-5.146518071752282
+H4,IF_gated/drift_fault minus IF_adapt/drift_fault,recall,20,0.15291666666666665,0.10816458333333333,0.20083749999999997,1.4027178451735118
